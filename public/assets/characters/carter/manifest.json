@@ -1,0 +1,265 @@
+{
+  "rows": [
+    {
+      "row": 0,
+      "frameCount": 8,
+      "frames": [
+        {
+          "file": "row0_col0.png",
+          "width": 124,
+          "height": 234
+        },
+        {
+          "file": "row0_col1.png",
+          "width": 124,
+          "height": 234
+        },
+        {
+          "file": "row0_col2.png",
+          "width": 122,
+          "height": 234
+        },
+        {
+          "file": "row0_col3.png",
+          "width": 125,
+          "height": 234
+        },
+        {
+          "file": "row0_col4.png",
+          "width": 126,
+          "height": 234
+        },
+        {
+          "file": "row0_col5.png",
+          "width": 124,
+          "height": 233
+        },
+        {
+          "file": "row0_col6.png",
+          "width": 124,
+          "height": 231
+        },
+        {
+          "file": "row0_col7.png",
+          "width": 122,
+          "height": 227
+        }
+      ]
+    },
+    {
+      "row": 1,
+      "frameCount": 8,
+      "frames": [
+        {
+          "file": "row1_col0.png",
+          "width": 125,
+          "height": 222
+        },
+        {
+          "file": "row1_col1.png",
+          "width": 129,
+          "height": 219
+        },
+        {
+          "file": "row1_col2.png",
+          "width": 134,
+          "height": 214
+        },
+        {
+          "file": "row1_col3.png",
+          "width": 127,
+          "height": 220
+        },
+        {
+          "file": "row1_col4.png",
+          "width": 125,
+          "height": 227
+        },
+        {
+          "file": "row1_col5.png",
+          "width": 117,
+          "height": 228
+        },
+        {
+          "file": "row1_col6.png",
+          "width": 123,
+          "height": 228
+        },
+        {
+          "file": "row1_col7.png",
+          "width": 133,
+          "height": 223
+        }
+      ]
+    },
+    {
+      "row": 2,
+      "frameCount": 8,
+      "frames": [
+        {
+          "file": "row2_col0.png",
+          "width": 155,
+          "height": 205
+        },
+        {
+          "file": "row2_col1.png",
+          "width": 191,
+          "height": 169
+        },
+        {
+          "file": "row2_col2.png",
+          "width": 217,
+          "height": 105
+        },
+        {
+          "file": "row2_col3.png",
+          "width": 129,
+          "height": 234
+        },
+        {
+          "file": "row2_col4.png",
+          "width": 127,
+          "height": 234
+        },
+        {
+          "file": "row2_col5.png",
+          "width": 127,
+          "height": 234
+        },
+        {
+          "file": "row2_col6.png",
+          "width": 129,
+          "height": 234
+        },
+        {
+          "file": "row2_col7.png",
+          "width": 127,
+          "height": 234
+        }
+      ]
+    },
+    {
+      "row": 3,
+      "frameCount": 8,
+      "frames": [
+        {
+          "file": "row3_col0.png",
+          "width": 128,
+          "height": 235
+        },
+        {
+          "file": "row3_col1.png",
+          "width": 128,
+          "height": 235
+        },
+        {
+          "file": "row3_col2.png",
+          "width": 127,
+          "height": 235
+        },
+        {
+          "file": "row3_col3.png",
+          "width": 129,
+          "height": 235
+        },
+        {
+          "file": "row3_col4.png",
+          "width": 127,
+          "height": 234
+        },
+        {
+          "file": "row3_col5.png",
+          "width": 128,
+          "height": 235
+        }
+      ]
+    },
+    {
+      "row": 5,
+      "frameCount": 8,
+      "frames": [
+        {
+          "file": "row5_col1.png",
+          "width": 120,
+          "height": 227
+        },
+        {
+          "file": "row5_col2.png",
+          "width": 122,
+          "height": 230
+        },
+        {
+          "file": "row5_col3.png",
+          "width": 123,
+          "height": 231
+        },
+        {
+          "file": "row5_col4.png",
+          "width": 126,
+          "height": 229
+        },
+        {
+          "file": "row5_col5.png",
+          "width": 126,
+          "height": 229
+        },
+        {
+          "file": "row5_col6.png",
+          "width": 123,
+          "height": 231
+        },
+        {
+          "file": "row5_col7.png",
+          "width": 121,
+          "height": 232
+        }
+      ]
+    },
+    {
+      "row": 6,
+      "frameCount": 8,
+      "frames": [
+        {
+          "file": "row6_col0.png",
+          "width": 120,
+          "height": 230
+        },
+        {
+          "file": "row6_col1.png",
+          "width": 124,
+          "height": 230
+        },
+        {
+          "file": "row6_col2.png",
+          "width": 127,
+          "height": 232
+        },
+        {
+          "file": "row6_col3.png",
+          "width": 120,
+          "height": 234
+        },
+        {
+          "file": "row6_col4.png",
+          "width": 122,
+          "height": 233
+        },
+        {
+          "file": "row6_col5.png",
+          "width": 123,
+          "height": 235
+        },
+        {
+          "file": "row6_col6.png",
+          "width": 120,
+          "height": 235
+        },
+        {
+          "file": "row6_col7.png",
+          "width": 123,
+          "height": 234
+        }
+      ]
+    }
+  ]
+}
