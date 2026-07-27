@@ -1,46 +1,61 @@
 import Phaser from 'phaser';
+import { getCharacter } from '../systems/Progress.js';
+import { restartOnResize } from '../systems/relayout.js';
+import { COLORS, textStyle } from '../ui/theme.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() {
     super('TitleScene');
   }
 
-  preload() {
-    this.load.image('game-title', 'assets/game_title.png');
-  }
-
   create() {
-    const width = this.scale.width;
-    const height = this.scale.height;
+    const { width, height } = this.scale;
 
-    const bg = this.add.image(width / 2, height / 2, 'game-title');
-    const scale = Math.max(width / bg.width, height / bg.height);
-    bg.setDisplaySize(bg.width * scale, bg.height * scale);
+    const backdrop = this.add.image(width / 2, height / 2, 'game-title');
+    const cover = Math.max(width / backdrop.width, height / backdrop.height);
+    backdrop.setDisplaySize(backdrop.width * cover, backdrop.height * cover);
 
-    this.prompt = this.add
-      .text(width / 2, height - 48, 'Press Space, click, or tap to start', {
-        fontSize: '20px',
-        color: '#ffffff',
-        fontStyle: 'bold',
-        backgroundColor: '#000000aa',
-        padding: { x: 10, y: 6 },
-      })
+    this.add
+      .text(
+        width / 2,
+        height - 110,
+        'Seek and find — 12 things hidden in every room',
+        textStyle(Phaser.Math.Clamp(height * 0.032, 14, 22), {
+          color: COLORS.accent,
+          backgroundColor: '#000000aa',
+          padding: { x: 12, y: 8 },
+        })
+      )
       .setOrigin(0.5);
 
-    this.tweens.add({
-      targets: this.prompt,
-      alpha: 0.3,
-      duration: 700,
-      yoyo: true,
-      repeat: -1,
-    });
+    const prompt = this.add
+      .text(
+        width / 2,
+        height - 56,
+        'Tap, click, or press Space to start',
+        textStyle(Phaser.Math.Clamp(height * 0.036, 16, 24), {
+          fontStyle: 'bold',
+          backgroundColor: '#000000aa',
+          padding: { x: 12, y: 8 },
+        })
+      )
+      .setOrigin(0.5);
 
-    const start = () => this.scene.start('CharacterSelectScene');
-    this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE).on('down', start);
+    this.tweens.add({ targets: prompt, alpha: 0.3, duration: 700, yoyo: true, repeat: -1 });
+
+    // Returning players skip past the character picker straight to the rooms,
+    // keeping whoever they chose last time.
+    const start = () => {
+      const characterKey = getCharacter();
+      if (characterKey) this.scene.start('LevelSelectScene', { characterKey });
+      else this.scene.start('CharacterSelectScene');
+    };
+
+    restartOnResize(this);
+
+    this.input.keyboard.once('keydown-SPACE', start);
+    this.input.keyboard.once('keydown-ENTER', start);
     this.input.once('pointerdown', start);
-    // Any button on an already-connected pad, or one plugged in after load.
-    if (this.input.gamepad) {
-      this.input.gamepad.once('down', start);
-    }
+    this.input.gamepad?.once('down', start);
   }
 }

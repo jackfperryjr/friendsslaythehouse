@@ -1,13 +1,15 @@
 import Phaser from 'phaser';
+import { BootScene } from './scenes/BootScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { CharacterSelectScene } from './scenes/CharacterSelectScene.js';
-import { KitchenScene } from './scenes/KitchenScene.js';
+import { LevelSelectScene } from './scenes/LevelSelectScene.js';
+import { LevelScene } from './scenes/LevelScene.js';
+import { LevelCompleteScene } from './scenes/LevelCompleteScene.js';
 
 new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'app',
-  backgroundColor: '#000000',
-  pixelArt: false,
+  backgroundColor: '#140f18',
   scale: {
     mode: Phaser.Scale.RESIZE,
     width: window.innerWidth,
@@ -15,7 +17,14 @@ new Phaser.Game({
   },
   input: {
     gamepad: true,
-    activePointers: 4, // joystick + action + drop, with headroom
+    activePointers: 3, // one finger to look or drag, plus headroom for a stray thumb
   },
-  scene: [TitleScene, CharacterSelectScene, KitchenScene],
+  scene: [
+    BootScene,
+    TitleScene,
+    CharacterSelectScene,
+    LevelSelectScene,
+    LevelScene,
+    LevelCompleteScene,
+  ],
 });
