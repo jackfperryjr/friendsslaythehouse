@@ -7,8 +7,8 @@
 // console, ready to paste in here.
 //
 // Two things to respect when picking a spot:
-//   • Keep y above ~0.20 clear. The checklist strip and the hint/menu buttons
-//     are pinned to the top of the *screen*, and an item behind them can't be
+//   • Keep y above ~0.20 clear. The checklist strip and the Rooms button are
+//     pinned to the top of the *screen*, and an item behind them can't be
 //     tapped. Ceilings are off limits; high walls are fine.
 //   • Anything sitting on a surface wants its centre a touch below the
 //     surface's edge, since the emoji is drawn from its middle.
