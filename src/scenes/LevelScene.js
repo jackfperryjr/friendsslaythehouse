@@ -6,8 +6,6 @@ import {
   DRAG_THRESHOLD_PX,
   FOREGROUND_DEPTH,
   GAMEPAD_DEADZONE,
-  HINTS_PER_LEVEL,
-  HINT_RING_MS,
   HUD_DEPTH,
   ITEM_DEPTH,
   ITEM_HIT_PADDING_FRACTION,
@@ -118,7 +116,6 @@ export class LevelScene extends Phaser.Scene {
 
     this.foundCount = 0;
     this.looks = this.resume?.looks ?? 0;
-    this.hintsLeft = this.resume?.hintsLeft ?? HINTS_PER_LEVEL;
     this.startedAt = this.time.now - (this.resume?.elapsedMs ?? 0);
     this.finished = false;
 
@@ -138,7 +135,6 @@ export class LevelScene extends Phaser.Scene {
         : {
             found: this.itemStates.filter((state) => state.found).map((state) => state.item.id),
             looks: this.looks,
-            hintsLeft: this.hintsLeft,
             elapsedMs: this.time.now - this.startedAt,
           },
     }));
@@ -245,7 +241,6 @@ export class LevelScene extends Phaser.Scene {
   collect(state) {
     state.found = true;
     this.foundCount += 1;
-    this.player.celebrate();
     this.findList.markFound(state.item.id);
 
     const hand = this.player.handPoint;
@@ -289,36 +284,6 @@ export class LevelScene extends Phaser.Scene {
     });
   }
 
-  useHint() {
-    if (this.finished || this.hintsLeft <= 0) return;
-    const remaining = this.itemStates.filter((state) => !state.found);
-    if (!remaining.length) return;
-
-    this.hintsLeft -= 1;
-    this.updateStatus();
-
-    const target = Phaser.Utils.Array.GetRandom(remaining);
-    // Deliberately loose: a ring around the neighbourhood rather than a pointer
-    // at the item itself, so there's still something left to spot.
-    const ring = this.add
-      .circle(target.sprite.x, target.sprite.y, this.layout.scale(0.16), COLORS.accentHex, 0.12)
-      .setStrokeStyle(4, COLORS.accentHex, 0.9)
-      .setDepth(ITEM_DEPTH + 1);
-    this.tweens.add({
-      targets: ring,
-      alpha: 0,
-      scale: 0.6,
-      duration: HINT_RING_MS,
-      ease: 'Sine.easeInOut',
-      onComplete: () => ring.destroy(),
-    });
-
-    // Pan over to it, then hand the camera back to the character.
-    this.cameras.main.stopFollow();
-    this.cameras.main.pan(target.sprite.x, this.cameras.main.midPoint.y, 500, 'Sine.easeInOut');
-    this.time.delayedCall(HINT_RING_MS, () => this.followPlayer());
-  }
-
   finish() {
     this.finished = true;
     const timeMs = this.time.now - this.startedAt;
@@ -329,7 +294,6 @@ export class LevelScene extends Phaser.Scene {
         characterKey: this.characterKey,
         timeMs,
         looks: this.looks,
-        hintsUsed: HINTS_PER_LEVEL - this.hintsLeft,
       })
     );
   }
@@ -347,14 +311,11 @@ export class LevelScene extends Phaser.Scene {
       .setDepth(HUD_DEPTH)
       .setShadow(0, 2, '#000000', 4);
 
-    this.hintButton = this.makeHudButton(this.scale.width - 14, y, '💡 Hint', () => this.useHint());
-    this.menuButton = this.makeHudButton(this.scale.width - 14, y + size * 2.6, '☰ Rooms', () =>
-      this.leave()
-    );
+    this.menuButton = this.makeHudButton(this.scale.width - 14, y, '☰ Rooms', () => this.leave());
 
     // Taps that land on these must not also count as looking at the room
     // behind them.
-    this.hudButtons = [this.hintButton, this.menuButton];
+    this.hudButtons = [this.menuButton];
 
     this.updateStatus();
   }
@@ -384,7 +345,6 @@ export class LevelScene extends Phaser.Scene {
 
   updateStatus() {
     this.statusText.setText(`${this.foundCount} / ${this.level.items.length} found   🔍 ${this.looks}`);
-    this.hintButton.setText(`💡 Hint ×${this.hintsLeft}`).setAlpha(this.hintsLeft ? 1 : 0.4);
   }
 
   showBanner(title, subtitle) {
@@ -473,7 +433,6 @@ export class LevelScene extends Phaser.Scene {
     this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT');
     this.input.keyboard.on('keydown-SPACE', () => this.lookAtCursor());
     this.input.keyboard.on('keydown-ENTER', () => this.lookAtCursor());
-    this.input.keyboard.on('keydown-H', () => this.useHint());
     this.input.keyboard.on('keydown-ESC', () => this.leave());
   }
 
@@ -526,7 +485,6 @@ export class LevelScene extends Phaser.Scene {
       if (pad.down) dy += 1;
 
       if (this.padPressed(pad, 0)) this.lookAtCursor(); // A / cross
-      if (this.padPressed(pad, 3)) this.useHint(); // Y / triangle
       if (this.padPressed(pad, 1)) this.leave(); // B / circle
     }
 

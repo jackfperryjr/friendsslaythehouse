@@ -81,14 +81,4 @@ export class Player {
   get handPoint() {
     return { x: this.sprite.x, y: this.sprite.y - this.sprite.displayHeight * 0.5 };
   }
-
-  celebrate() {
-    this.scene.tweens.add({
-      targets: this.sprite,
-      scaleY: this.sprite.scaleY * 1.12,
-      duration: 120,
-      yoyo: true,
-      ease: 'Quad.easeOut',
-    });
-  }
 }

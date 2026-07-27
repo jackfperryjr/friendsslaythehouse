@@ -31,9 +31,6 @@ export const CAMERA_EDGE_PAN_SPEED = 900; // px/sec
 // per second so it feels the same on a phone and on a monitor.
 export const CURSOR_SPEED_FRACTION = 0.75;
 
-export const HINTS_PER_LEVEL = 3;
-export const HINT_RING_MS = 1600;
-
 export const GAMEPAD_DEADZONE = 0.25;
 
 export const HUD_DEPTH = 1000;

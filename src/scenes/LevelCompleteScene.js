@@ -8,9 +8,9 @@ import { COLORS, emojiStyle, textStyle } from '../ui/theme.js';
 
 // Stars are for looking carefully rather than for being quick: a perfect run is
 // one look per item, and every level's worth of extra looks costs a star.
-function starsFor(level, looks, hintsUsed) {
+function starsFor(level, looks) {
   const perfect = level.items.length;
-  const wasted = Math.max(0, looks - perfect) + hintsUsed * 2;
+  const wasted = Math.max(0, looks - perfect);
   if (wasted <= perfect * 0.5) return 3;
   if (wasted <= perfect * 1.5) return 2;
   return 1;
@@ -26,7 +26,6 @@ export class LevelCompleteScene extends Phaser.Scene {
     this.characterKey = data.characterKey;
     this.timeMs = data.timeMs;
     this.looks = data.looks;
-    this.hintsUsed = data.hintsUsed ?? 0;
     // Set when the scene is rebuilding after a resize: the run is already in
     // the record book, and re-recording it would lose the "new best" badge.
     this.wasBest = data.wasBest ?? null;
@@ -42,14 +41,13 @@ export class LevelCompleteScene extends Phaser.Scene {
 
     const isBest =
       this.wasBest ?? recordRun(level.id, { timeMs: this.timeMs, looks: this.looks });
-    const stars = starsFor(level, this.looks, this.hintsUsed);
+    const stars = starsFor(level, this.looks);
 
     restartOnResize(this, () => ({
       levelIndex: this.levelIndex,
       characterKey: this.characterKey,
       timeMs: this.timeMs,
       looks: this.looks,
-      hintsUsed: this.hintsUsed,
       wasBest: isBest,
     }));
 
@@ -64,7 +62,6 @@ export class LevelCompleteScene extends Phaser.Scene {
     const summary = [
       `Time  ${formatTime(this.timeMs)}${isBest ? '   (new best!)' : ''}`,
       `Looks taken  ${this.looks}   for ${level.items.length} things`,
-      this.hintsUsed ? `Hints used  ${this.hintsUsed}` : 'No hints needed',
     ].join('\n');
 
     this.add
