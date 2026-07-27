@@ -1,76 +1,43 @@
-// The room fills the actual browser window (no letterboxing), and the window
-// size varies per device, so layout is expressed as fractions of the room
-// rather than fixed pixels. KitchenScene converts these to real pixel values
-// once it knows the room's actual width/height.
+// Every room is drawn at "fit height": the background's height is stretched to
+// the viewport height and its width follows from the art's own aspect ratio.
+// That keeps the ceiling and the floor on screen at all times — important,
+// since items hide up on ceilings and light fixtures — and leaves only the
+// horizontal axis to pan through. When a room ends up narrower than the
+// window (very wide displays) it is centred and there is nothing to pan.
 //
-// Room height = the browser viewport height (fills the window top to bottom).
-// Room width = height * (background image's native aspect ratio), which is
-// much wider than the viewport on a normal (non-banner-shaped) window — that
-// excess width is exactly the scrollable space the camera pans through, and
-// where the bathroom/bedroom will eventually attach on either side.
+// Because of that, every position in levels.js is a *fraction of the room*,
+// not a pixel value, and the distances/sizes below are in room-heights.
 
-export const PLAYER_SPEED_FRACTION = 0.55; // room-heights per second
-export const PLAYER_HEIGHT_FRACTION = 0.42; // of room height
-export const PARENT_HEIGHT_FRACTION = 0.45;
+export const PLAYER_SPEED_FRACTION = 0.5; // room-heights per second
+export const PLAYER_ARRIVE_EPSILON_FRACTION = 0.02;
 
-// y1 is the floor line right at the front of the counter/cabinets — the
-// player can walk anywhere below it but not up into the counter. y2 is how
-// close to the bottom of the window the player can walk. Nudged down twice
-// (0.70 -> 0.80 -> 0.856) since the player could still walk into the
-// cabinets; click in the game (see the pointerdown logger in KitchenScene) at
-// the exact lowest cabinet edge if this still needs tightening.
-export const WALK_BOUNDS_FRACTION = { x1: 0.04, x2: 0.96, y1: 0.856, y2: 0.97 };
+// The character trails along after whatever you're pointing at rather than
+// being steered directly — see LevelScene. This is how far short of the
+// cursor they stop, so they don't stand on top of the thing you're looking at.
+export const PLAYER_FOLLOW_SLACK_FRACTION = 0.06;
 
-// Generous enough to bridge the gap between the walkable floor and the
-// counter-height stations; with multiple stations close together along the
-// same counter, KitchenScene resolves overlaps by picking the nearest one
-// rather than relying on radius alone.
-export const INTERACT_RADIUS_FRACTION = 0.34; // of room height
+export const ITEM_SIZE_FRACTION = 0.055; // of room height, unless the item overrides it
+export const ITEM_HIT_PADDING_FRACTION = 0.028; // slop around an item so fat fingers still land
 
-// The oven cubby next to the fridge, measured directly off the art.
-export const OVEN_FRACTION = { x: 0.591, y: 0.73 };
+// A drag this far (in screen px) stops counting as a tap and starts panning
+// the camera instead.
+export const DRAG_THRESHOLD_PX = 12;
 
-// Celery doesn't need the oven — it's grabbed prepped/ready to serve.
-export const FOOD_TYPES = [
-  { key: 'pizza', emoji: '🍕', needsCooking: true },
-  { key: 'hotdog', emoji: '🌭', needsCooking: true },
-  { key: 'mac', emoji: '🧀', needsCooking: true },
-  { key: 'celery', emoji: '🥬', needsCooking: false },
-  { key: 'hamburger', emoji: '🍔', needsCooking: true },
-];
+export const CAMERA_LERP = 0.08;
+export const CAMERA_EDGE_PAN_FRACTION = 0.18; // cursor this close to a screen edge pans the view
+export const CAMERA_EDGE_PAN_SPEED = 900; // px/sec
 
-// Food option icons laid out on the small counter to the right of the
-// fridge — one per FOOD_TYPES entry, evenly spaced across that counter.
-// Shifted +~20px and sized up from the first pass.
-export const FOOD_OPTIONS_FRACTION = {
-  y: 0.62,
-  xs: [0.718, 0.734, 0.749, 0.765, 0.78],
-};
-export const FOOD_OPTION_ICON_SIZE = '36px';
+// Cursor driven by the left stick / arrow keys. Speed is in screen-heights
+// per second so it feels the same on a phone and on a monitor.
+export const CURSOR_SPEED_FRACTION = 0.75;
 
-// Rough estimate, nudged up/left from the previous values — click in the game
-// (see the pointerdown logger in KitchenScene) to get exact fractions and
-// replace these.
-export const CHAIRS_FRACTION = {
-  mom: { x: 0.381, y: 0.855, label: 'Mom', facing: 'right' },
-  dad: { x: 0.524, y: 0.855, label: 'Dad', facing: 'left' },
-};
-
-export const PLAYER_START_FRACTION = { x: 0.49, y: 0.9 };
-
-// Depth-sorting line for the table/chairs/parents group: above this y (closer
-// to the counter), the player renders behind all of them; at or below it,
-// the player renders in front of all of them.
-export const TABLE_DEPTH_Y_FRACTION = 0.95;
-export const TABLE_OVERLAY_DEPTH = 5;
-
-export const COOK_DURATION_MS = 1400;
-
-export const HUNGER_DELAY_MIN_MS = 9000;
-export const HUNGER_DELAY_MAX_MS = 16000;
-
-export const POINTS_FEED_MATCH = 20; // delivered exactly what they were thinking about
-export const POINTS_FEED_HUNGRY = 15;
-export const POINTS_FEED_CONTENT = 5;
+export const HINTS_PER_LEVEL = 3;
+export const HINT_RING_MS = 1600;
 
 export const GAMEPAD_DEADZONE = 0.25;
+
+export const HUD_DEPTH = 1000;
+export const CURSOR_DEPTH = 900;
+export const PLAYER_DEPTH = 20;
+export const FOREGROUND_DEPTH = 15;
+export const ITEM_DEPTH = 10;

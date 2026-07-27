@@ -1,120 +1,67 @@
 import Phaser from 'phaser';
-
-const CHARACTERS = [
-  { key: 'callum', label: 'Callum' },
-  { key: 'carter', label: 'Carter' },
-  { key: 'conrad', label: 'Conrad' },
-];
-
-const GAMEPAD_DEADZONE = 0.5;
+import { CHARACTERS, sheetKey, walkAnim } from '../config/characters.js';
+import { setCharacter } from '../systems/Progress.js';
+import { restartOnResize } from '../systems/relayout.js';
+import { CardMenu } from '../ui/CardMenu.js';
+import { COLORS, textStyle } from '../ui/theme.js';
 
 export class CharacterSelectScene extends Phaser.Scene {
   constructor() {
     super('CharacterSelectScene');
   }
 
-  preload() {
-    for (const { key } of CHARACTERS) {
-      this.load.image(`select-${key}`, `assets/characters/${key}/row3_col0.png`);
-    }
-  }
-
   create() {
-    const width = this.scale.width;
-    const height = this.scale.height;
-
+    const { width, height } = this.scale;
     this.cameras.main.setBackgroundColor('#2b2230');
-    this.selectedIndex = 0;
-    this.cards = [];
-    this.padLeftPrev = false;
-    this.padRightPrev = false;
-    this.padConfirmPrev = false;
+    restartOnResize(this);
 
     this.add
-      .text(width / 2, height * 0.14, 'Who are you playing as?', {
-        fontSize: '32px',
-        color: '#ffffff',
-        fontStyle: 'bold',
-      })
+      .text(
+        width / 2,
+        height * 0.16,
+        'Who is doing the searching?',
+        textStyle(Phaser.Math.Clamp(height * 0.055, 22, 36), { fontStyle: 'bold' })
+      )
       .setOrigin(0.5);
 
     this.add
-      .text(width / 2, height * 0.86, 'Arrows/D-pad to choose, Space/A to confirm — or click/tap a character', {
-        fontSize: '15px',
-        color: '#ffffffaa',
-      })
+      .text(
+        width / 2,
+        height * 0.87,
+        'Tap a friend — or use the arrows / D-pad and press Space / A',
+        textStyle(Phaser.Math.Clamp(height * 0.028, 13, 17), { color: COLORS.muted })
+      )
       .setOrigin(0.5);
 
-    const cardWidth = Math.min(width * 0.24, 260);
-    const spacing = cardWidth * 1.25;
-    const startX = width / 2 - spacing;
-    const cardY = height * 0.55;
+    const cardWidth = Math.min(width * 0.26, 240);
+    const cardHeight = cardWidth * 1.25;
 
-    CHARACTERS.forEach(({ key, label }, i) => {
-      const x = startX + spacing * i;
+    this.menu = new CardMenu(this, {
+      count: CHARACTERS.length,
+      y: height * 0.52,
+      cardWidth,
+      cardHeight,
+      decorate: (i, x, y) => {
+        const { key, label } = CHARACTERS[i];
+        // Shown mid-walk rather than as a static portrait, so you can see the
+        // animation you're picking.
+        const preview = this.add.sprite(x, y - cardHeight * 0.06, sheetKey(key));
+        preview.setScale((cardWidth * 0.62) / preview.height);
+        preview.play(walkAnim(key));
 
-      const card = this.add
-        .rectangle(x, cardY, cardWidth, cardWidth * 1.3, 0xffffff, 0.08)
-        .setStrokeStyle(3, 0xffffff, 0.6)
-        .setInteractive({ useHandCursor: true });
-
-      const portrait = this.add.image(x, cardY - cardWidth * 0.12, `select-${key}`);
-      portrait.setScale((cardWidth * 0.7) / portrait.width);
-
-      this.add
-        .text(x, cardY + cardWidth * 0.5, label, {
-          fontSize: '24px',
-          color: '#ffffff',
-          fontStyle: 'bold',
-        })
-        .setOrigin(0.5);
-
-      this.cards.push({ card, key });
-
-      card.on('pointerover', () => this.setSelectedIndex(i));
-      card.on('pointerdown', () => this.confirm(i));
+        this.add
+          .text(x, y + cardHeight * 0.33, label, textStyle(cardWidth * 0.16, { fontStyle: 'bold' }))
+          .setOrigin(0.5);
+      },
+      onConfirm: (i) => {
+        const characterKey = CHARACTERS[i].key;
+        setCharacter(characterKey);
+        this.scene.start('LevelSelectScene', { characterKey });
+      },
     });
-
-    this.setSelectedIndex(0);
-
-    this.input.keyboard.on('keydown-LEFT', () => this.moveSelection(-1));
-    this.input.keyboard.on('keydown-A', () => this.moveSelection(-1));
-    this.input.keyboard.on('keydown-RIGHT', () => this.moveSelection(1));
-    this.input.keyboard.on('keydown-D', () => this.moveSelection(1));
-    this.input.keyboard.on('keydown-SPACE', () => this.confirm(this.selectedIndex));
-    this.input.keyboard.on('keydown-ENTER', () => this.confirm(this.selectedIndex));
-  }
-
-  setSelectedIndex(i) {
-    this.selectedIndex = i;
-    this.cards.forEach(({ card }, idx) => {
-      const selected = idx === i;
-      card.setStrokeStyle(selected ? 5 : 3, selected ? 0xffe066 : 0xffffff, selected ? 1 : 0.6);
-      card.setFillStyle(0xffffff, selected ? 0.18 : 0.08);
-    });
-  }
-
-  moveSelection(delta) {
-    this.setSelectedIndex(Phaser.Math.Wrap(this.selectedIndex + delta, 0, this.cards.length));
-  }
-
-  confirm(i) {
-    this.scene.start('KitchenScene', { characterKey: this.cards[i].key });
   }
 
   update() {
-    const pad = this.input.gamepad && this.input.gamepad.getPad(0);
-    if (!pad) return;
-
-    const leftNow = pad.leftStick.x < -GAMEPAD_DEADZONE || pad.left;
-    const rightNow = pad.leftStick.x > GAMEPAD_DEADZONE || pad.right;
-    if (leftNow && !this.padLeftPrev) this.moveSelection(-1);
-    if (rightNow && !this.padRightPrev) this.moveSelection(1);
-    this.padLeftPrev = leftNow;
-    this.padRightPrev = rightNow;
-
-    const confirmNow = pad.buttons[0]?.pressed ?? false;
-    if (confirmNow && !this.padConfirmPrev) this.confirm(this.selectedIndex);
-    this.padConfirmPrev = confirmNow;
+    this.menu.update();
   }
 }
