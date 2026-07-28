@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { GAMEPAD_DEADZONE } from '../config/constants.js';
+import { EdgeDetector } from '../systems/EdgeDetector.js';
+import { createTapGuard } from '../systems/tapGuard.js';
 import { COLORS } from './theme.js';
 
 // A single row of pickable cards, shared by the character and room pickers.
@@ -11,7 +13,10 @@ export class CardMenu {
     this.onConfirm = onConfirm;
     this.cards = [];
     this.index = 0;
-    this.padPrev = { left: false, right: false, confirm: false };
+    // Both guard against the press that opened this screen also activating
+    // something on it — see the two modules for the whole story.
+    this.pad = new EdgeDetector();
+    this.tap = createTapGuard(scene);
 
     const spacing = cardWidth * 1.16;
     const startX = scene.scale.width / 2 - (spacing * (count - 1)) / 2;
@@ -23,7 +28,9 @@ export class CardMenu {
         .setStrokeStyle(3, 0xffffff, 0.5)
         .setInteractive({ useHandCursor: true });
       card.on('pointerover', () => this.select(i));
-      card.on('pointerup', () => this.confirm(i));
+      card.on('pointerup', () => {
+        if (this.tap.releaseIsOurs()) this.confirm(i);
+      });
       this.cards.push(card);
       decorate(i, x, y, cardWidth, cardHeight);
     }
@@ -60,14 +67,12 @@ export class CardMenu {
     const pad = this.scene.input.gamepad?.getPad(0);
     if (!pad) return;
 
-    const left = pad.leftStick.x < -GAMEPAD_DEADZONE || pad.left;
-    const right = pad.leftStick.x > GAMEPAD_DEADZONE || pad.right;
-    const confirm = pad.buttons[0]?.pressed ?? false;
+    const left = this.pad.rose('left', pad.leftStick.x < -GAMEPAD_DEADZONE || pad.left);
+    const right = this.pad.rose('right', pad.leftStick.x > GAMEPAD_DEADZONE || pad.right);
+    const confirm = this.pad.rose('confirm', pad.buttons[0]?.pressed ?? false);
 
-    if (left && !this.padPrev.left) this.move(-1);
-    if (right && !this.padPrev.right) this.move(1);
-    if (confirm && !this.padPrev.confirm) this.confirm(this.index);
-
-    this.padPrev = { left, right, confirm };
+    if (left) this.move(-1);
+    if (right) this.move(1);
+    if (confirm) this.confirm(this.index);
   }
 }

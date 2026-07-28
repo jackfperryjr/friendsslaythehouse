@@ -81,7 +81,10 @@ export class TitleScene extends Phaser.Scene {
 
     this.input.keyboard.once('keydown-SPACE', start);
     this.input.keyboard.once('keydown-ENTER', start);
-    this.input.once('pointerdown', start);
+    // Leave on the release, not the press: the character picker confirms on
+    // release too, and moving on mid-tap handed it the other half of this
+    // gesture — which picked whoever was behind the spot you tapped.
+    this.input.once('pointerup', start);
     this.input.gamepad?.once('down', start);
   }
 }

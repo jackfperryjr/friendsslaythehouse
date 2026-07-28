@@ -16,7 +16,7 @@ export const PLAYER_ARRIVE_EPSILON_FRACTION = 0.02;
 // cursor they stop, so they don't stand on top of the thing you're looking at.
 export const PLAYER_FOLLOW_SLACK_FRACTION = 0.06;
 
-export const ITEM_SIZE_FRACTION = 0.055; // of room height, unless the item overrides it
+export const ITEM_SIZE_FRACTION = 0.065; // of room height, unless the item overrides it
 export const ITEM_HIT_PADDING_FRACTION = 0.028; // slop around an item so fat fingers still land
 
 // A drag this far (in screen px) stops counting as a tap and starts panning

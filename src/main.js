@@ -6,7 +6,7 @@ import { LevelSelectScene } from './scenes/LevelSelectScene.js';
 import { LevelScene } from './scenes/LevelScene.js';
 import { LevelCompleteScene } from './scenes/LevelCompleteScene.js';
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'app',
   backgroundColor: '#140f18',
@@ -28,3 +28,7 @@ new Phaser.Game({
     LevelCompleteScene,
   ],
 });
+
+// ?debug=1 exposes the game so scene state can be inspected from the console
+// (LevelScene hangs window.__level off the same flag).
+if (new URLSearchParams(window.location.search).has('debug')) window.__game = game;

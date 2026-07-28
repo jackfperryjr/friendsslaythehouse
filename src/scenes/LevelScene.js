@@ -19,6 +19,8 @@ import { SeekCursor } from '../systems/SeekCursor.js';
 import { FindList } from '../ui/FindList.js';
 import { formatTime } from '../systems/Progress.js';
 import { restartOnResize } from '../systems/relayout.js';
+import { EdgeDetector } from '../systems/EdgeDetector.js';
+import { createTapGuard } from '../systems/tapGuard.js';
 import { COLORS, emojiStyle, textStyle } from '../ui/theme.js';
 
 // One level of the seek-and-find. Everything the player does funnels through a
@@ -122,10 +124,15 @@ export class LevelScene extends Phaser.Scene {
     this.buildStatusBar();
     this.bindPointer();
     this.bindKeyboard();
-    this.padPrev = {};
+    this.pad = new EdgeDetector();
 
     if (this.resume) this.restoreFound(this.resume.found);
-    else this.showBanner(this.level.name, `Find all ${this.level.items.length}!`);
+    else {
+      const lookAlikes = this.level.decoys?.length
+        ? 'Watch out for look-alikes!'
+        : `Find all ${this.level.items.length}!`;
+      this.showBanner(this.level.name, lookAlikes);
+    }
 
     restartOnResize(this, () => ({
       levelIndex: this.levelIndex,
@@ -187,30 +194,35 @@ export class LevelScene extends Phaser.Scene {
   // ── items ─────────────────────────────────────────────────────────────────
 
   spawnItems() {
-    this.itemStates = this.level.items.map((item) => {
-      const position = this.layout.point(item.x, item.y);
-      const size = this.layout.scale(item.size ?? ITEM_SIZE_FRACTION);
-      const sprite = this.add
-        .text(position.x, position.y, item.emoji, emojiStyle(size))
-        .setOrigin(0.5)
-        .setDepth(ITEM_DEPTH);
-      if (item.angle) sprite.setAngle(item.angle);
-
-      return {
-        item,
-        sprite,
-        found: false,
-        // A little slop on top of the drawn size, so the small items are still
-        // reachable with a fingertip.
-        hitRadius: size / 2 + this.layout.scale(ITEM_HIT_PADDING_FRACTION),
-      };
-    });
+    this.itemStates = this.level.items.map((item) => this.placeEmoji(item));
+    // Look-alikes. Drawn identically and mixed in among the real thing, but
+    // they aren't on the checklist and can't be picked up.
+    this.decoyStates = (this.level.decoys ?? []).map((decoy) => this.placeEmoji(decoy));
   }
 
-  itemAt(worldX, worldY) {
+  placeEmoji(item) {
+    const position = this.layout.point(item.x, item.y);
+    const size = this.layout.scale(item.size ?? ITEM_SIZE_FRACTION);
+    const sprite = this.add
+      .text(position.x, position.y, item.emoji, emojiStyle(size))
+      .setOrigin(0.5)
+      .setDepth(ITEM_DEPTH);
+    if (item.angle) sprite.setAngle(item.angle);
+
+    return {
+      item,
+      sprite,
+      found: false,
+      // A little slop on top of the drawn size, so the small ones are still
+      // reachable with a fingertip.
+      hitRadius: size / 2 + this.layout.scale(ITEM_HIT_PADDING_FRACTION),
+    };
+  }
+
+  nearest(states, worldX, worldY) {
     let best = null;
     let bestDistance = Infinity;
-    for (const state of this.itemStates) {
+    for (const state of states) {
       if (state.found) continue;
       const distance = Phaser.Math.Distance.Between(worldX, worldY, state.sprite.x, state.sprite.y);
       if (distance <= state.hitRadius && distance < bestDistance) {
@@ -219,6 +231,10 @@ export class LevelScene extends Phaser.Scene {
       }
     }
     return best;
+  }
+
+  itemAt(worldX, worldY) {
+    return this.nearest(this.itemStates, worldX, worldY);
   }
 
   // ── the one verb: look at a point in the room ─────────────────────────────
@@ -232,9 +248,16 @@ export class LevelScene extends Phaser.Scene {
     this.player.walkTo(worldX + (worldX > this.player.x ? -slack : slack), worldY);
 
     this.looks += 1;
+    // Real items win ties against a look-alike sitting nearby, so the near
+    // misses stay forgiving rather than turning into a coin flip.
     const hit = this.itemAt(worldX, worldY);
-    if (hit) this.collect(hit);
-    else this.rippleAt(worldX, worldY);
+    if (hit) {
+      this.collect(hit);
+    } else {
+      const decoy = this.nearest(this.decoyStates, worldX, worldY);
+      if (decoy) this.rejectDecoy(decoy);
+      else this.rippleAt(worldX, worldY);
+    }
     this.updateStatus();
   }
 
@@ -267,6 +290,40 @@ export class LevelScene extends Phaser.Scene {
     });
 
     if (this.foundCount === this.level.items.length) this.finish();
+  }
+
+  // Poking a look-alike: shake it off and flash a cross, so it reads as "close,
+  // but that's not the one" rather than as a tap that simply missed.
+  rejectDecoy(state) {
+    const { sprite } = state;
+    if (this.tweens.isTweening(sprite)) return;
+
+    const home = sprite.x;
+    const nudge = sprite.displayWidth * 0.22;
+    this.tweens.chain({
+      targets: sprite,
+      tweens: [
+        { x: home - nudge, duration: 55 },
+        { x: home + nudge, duration: 70, yoyo: true, repeat: 1 },
+        { x: home, duration: 55 },
+      ],
+    });
+
+    const cross = this.add
+      .text(sprite.x, sprite.y - sprite.displayHeight * 0.7, '✕', {
+        ...textStyle(this.layout.scale(0.04), { fontStyle: 'bold' }),
+        color: '#ff8080',
+      })
+      .setOrigin(0.5)
+      .setDepth(ITEM_DEPTH + 1);
+    this.tweens.add({
+      targets: cross,
+      y: cross.y - this.layout.scale(0.04),
+      alpha: 0,
+      duration: 520,
+      ease: 'Quad.easeOut',
+      onComplete: () => cross.destroy(),
+    });
   }
 
   rippleAt(worldX, worldY) {
@@ -377,6 +434,7 @@ export class LevelScene extends Phaser.Scene {
   bindPointer() {
     this.dragStart = null;
     this.dragging = false;
+    const guard = createTapGuard(this);
 
     this.input.on('pointerdown', (pointer) => {
       if (this.overHud(pointer)) return;
@@ -399,6 +457,10 @@ export class LevelScene extends Phaser.Scene {
     });
 
     const release = (pointer) => {
+      // Ignore the tail of the tap that opened the level — otherwise entering
+      // a room spends a look, or toggles the checklist, straight away.
+      if (!guard.releaseIsOurs()) return;
+
       if (this.findList.containsPoint(pointer.x, pointer.y)) {
         this.findList.toggleLabels();
         return;
@@ -458,14 +520,6 @@ export class LevelScene extends Phaser.Scene {
     if (!snap) camera.setScroll(scrollX, scrollY);
   }
 
-  // Edge-detects a gamepad button so holding it doesn't fire every frame.
-  padPressed(pad, index) {
-    const down = pad.buttons[index]?.pressed ?? false;
-    const fired = down && !this.padPrev[index];
-    this.padPrev[index] = down;
-    return fired;
-  }
-
   readAimInput() {
     let dx = 0;
     let dy = 0;
@@ -484,8 +538,8 @@ export class LevelScene extends Phaser.Scene {
       if (pad.up) dy -= 1;
       if (pad.down) dy += 1;
 
-      if (this.padPressed(pad, 0)) this.lookAtCursor(); // A / cross
-      if (this.padPressed(pad, 1)) this.leave(); // B / circle
+      if (this.pad.rose('look', pad.buttons[0]?.pressed ?? false)) this.lookAtCursor(); // A / cross
+      if (this.pad.rose('back', pad.buttons[1]?.pressed ?? false)) this.leave(); // B / circle
     }
 
     const length = Math.hypot(dx, dy);
