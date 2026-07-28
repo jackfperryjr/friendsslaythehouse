@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene.js';
+import { IntroScene } from './scenes/IntroScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { CharacterSelectScene } from './scenes/CharacterSelectScene.js';
 import { LevelSelectScene } from './scenes/LevelSelectScene.js';
@@ -21,6 +22,7 @@ const game = new Phaser.Game({
   },
   scene: [
     BootScene,
+    IntroScene,
     TitleScene,
     CharacterSelectScene,
     LevelSelectScene,

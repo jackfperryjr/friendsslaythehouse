@@ -21,6 +21,21 @@ export class BootScene extends Phaser.Scene {
     this.load.image('game-title', 'assets/game_title.png');
   }
 
+  // Phaser draws text into a canvas once, so a webfont that arrives after the
+  // credits are laid out would never show. Wait for it — but never let a slow
+  // or blocked font request hold the game up.
+  async waitForIntroFont() {
+    if (!document.fonts?.load) return;
+    try {
+      await Promise.race([
+        document.fonts.load('16px "Press Start 2P"'),
+        new Promise((resolve) => setTimeout(resolve, 2000)),
+      ]);
+    } catch {
+      /* fall back to monospace */
+    }
+  }
+
   create() {
     for (const { key, walk, idle } of CHARACTERS) {
       this.anims.create({
@@ -37,6 +52,6 @@ export class BootScene extends Phaser.Scene {
       });
     }
 
-    this.scene.start('TitleScene');
+    this.waitForIntroFont().then(() => this.scene.start('IntroScene'));
   }
 }
