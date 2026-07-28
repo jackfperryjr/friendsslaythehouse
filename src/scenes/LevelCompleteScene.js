@@ -4,6 +4,8 @@ import { LEVELS } from '../config/levels.js';
 import { idleAnim, sheetKey } from '../config/characters.js';
 import { formatTime, recordRun } from '../systems/Progress.js';
 import { restartOnResize } from '../systems/relayout.js';
+import { EdgeDetector } from '../systems/EdgeDetector.js';
+import { createTapGuard } from '../systems/tapGuard.js';
 import { COLORS, emojiStyle, textStyle } from '../ui/theme.js';
 
 // Stars are for looking carefully rather than for being quick: a perfect run is
@@ -88,7 +90,8 @@ export class LevelCompleteScene extends Phaser.Scene {
 
     this.selected = 0;
     this.highlight();
-    this.padPrev = {};
+    this.pad = new EdgeDetector();
+    this.tap = createTapGuard(this);
 
     this.input.keyboard.on('keydown-LEFT', () => this.moveSelection(-1));
     this.input.keyboard.on('keydown-RIGHT', () => this.moveSelection(1));
@@ -117,7 +120,9 @@ export class LevelCompleteScene extends Phaser.Scene {
       this.selected = index;
       this.highlight();
     });
-    text.on('pointerup', action);
+    text.on('pointerup', () => {
+      if (this.tap.releaseIsOurs()) action();
+    });
 
     this.buttons.push({ text, action });
     return text;
@@ -135,24 +140,12 @@ export class LevelCompleteScene extends Phaser.Scene {
     this.highlight();
   }
 
-  padPressed(pad, index) {
-    const down = pad.buttons[index]?.pressed ?? false;
-    const fired = down && !this.padPrev[index];
-    this.padPrev[index] = down;
-    return fired;
-  }
-
   update() {
     const pad = this.input.gamepad?.getPad(0);
     if (!pad) return;
 
-    const left = pad.leftStick.x < -GAMEPAD_DEADZONE || pad.left;
-    const right = pad.leftStick.x > GAMEPAD_DEADZONE || pad.right;
-    if (left && !this.padPrev.left) this.moveSelection(-1);
-    if (right && !this.padPrev.right) this.moveSelection(1);
-    this.padPrev.left = left;
-    this.padPrev.right = right;
-
-    if (this.padPressed(pad, 0)) this.buttons[this.selected].action();
+    if (this.pad.rose('left', pad.leftStick.x < -GAMEPAD_DEADZONE || pad.left)) this.moveSelection(-1);
+    if (this.pad.rose('right', pad.leftStick.x > GAMEPAD_DEADZONE || pad.right)) this.moveSelection(1);
+    if (this.pad.rose('confirm', pad.buttons[0]?.pressed ?? false)) this.buttons[this.selected].action();
   }
 }

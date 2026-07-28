@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { LEVELS } from '../config/levels.js';
 import { formatTime, getBest } from '../systems/Progress.js';
 import { restartOnResize } from '../systems/relayout.js';
+import { createTapGuard } from '../systems/tapGuard.js';
 import { CardMenu } from '../ui/CardMenu.js';
 import { COLORS, emojiStyle, textStyle } from '../ui/theme.js';
 
@@ -45,6 +46,8 @@ export class LevelSelectScene extends Phaser.Scene {
       )
       .setOrigin(0.5);
 
+    this.addBackButton();
+
     const cardWidth = Math.min(width * 0.26, 250);
     const cardHeight = cardWidth * 1.2;
 
@@ -83,10 +86,40 @@ export class LevelSelectScene extends Phaser.Scene {
 
     this.menu.select(Phaser.Math.Clamp(this.focusIndex, 0, LEVELS.length - 1));
 
-    this.input.keyboard.on('keydown-ESC', () => this.scene.start('CharacterSelectScene'));
+    this.input.keyboard.on('keydown-ESC', () => this.goBack());
+    this.input.keyboard.on('keydown-BACKSPACE', () => this.goBack());
+  }
+
+  goBack() {
+    this.scene.start('CharacterSelectScene');
+  }
+
+  addBackButton() {
+    const size = Phaser.Math.Clamp(this.scale.height * 0.03, 14, 20);
+    const guard = createTapGuard(this);
+
+    const button = this.add
+      .text(16, 16, '← Change friend', {
+        ...textStyle(size, { fontStyle: 'bold' }),
+        backgroundColor: '#00000066',
+        // Padded out to a comfortable thumb-sized target.
+        padding: { x: 16, y: 12 },
+      })
+      .setOrigin(0, 0)
+      .setInteractive({ useHandCursor: true });
+
+    button.on('pointerover', () => button.setColor(COLORS.accent));
+    button.on('pointerout', () => button.setColor(COLORS.text));
+    button.on('pointerup', () => {
+      if (guard.releaseIsOurs()) this.goBack();
+    });
   }
 
   update() {
     this.menu.update();
+
+    // B / circle backs out, matching the level screen.
+    const pad = this.input.gamepad?.getPad(0);
+    if (pad && this.menu.pad.rose('back', pad.buttons[1]?.pressed ?? false)) this.goBack();
   }
 }
