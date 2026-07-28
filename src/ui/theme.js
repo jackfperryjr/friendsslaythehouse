@@ -6,6 +6,12 @@ export const EMOJI_FONT =
 
 export const UI_FONT = '"Segoe UI",Roboto,system-ui,sans-serif';
 
+// Arcade face for the opening credits only, matching Friends Slay the Dragon.
+// Pulled from Google Fonts in index.html; BootScene waits for it to arrive,
+// since Phaser bakes text into a canvas and won't redraw when a webfont lands
+// late.
+export const INTRO_FONT = '"Press Start 2P",monospace';
+
 export const COLORS = {
   ink: '#140f18',
   panel: '#140f18cc',

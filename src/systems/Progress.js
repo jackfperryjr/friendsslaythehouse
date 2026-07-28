@@ -1,8 +1,11 @@
 const STORAGE_KEY = 'friendsslaythehouse.progress.v1';
 
-// Best time + the looks it took per level, plus the last character picked, kept
-// in localStorage. Wrapped in try/catch because private-browsing modes throw
-// on access — losing the record is fine, crashing the game is not.
+// Best time + the looks it took, per level, kept in localStorage. Wrapped in
+// try/catch because private-browsing modes throw on access — losing the record
+// is fine, crashing the game is not.
+//
+// The character is deliberately *not* remembered: picking one is part of
+// starting a game, every time.
 function read() {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {};
@@ -36,16 +39,6 @@ export function recordRun(levelId, { timeMs, looks }) {
 
 export function isCleared(levelId) {
   return !!getBest(levelId)?.cleared;
-}
-
-export function getCharacter() {
-  return read().character ?? null;
-}
-
-export function setCharacter(key) {
-  const data = read();
-  data.character = key;
-  write(data);
 }
 
 export function formatTime(ms) {

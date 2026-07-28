@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { CHARACTERS, sheetKey, walkAnim } from '../config/characters.js';
-import { setCharacter } from '../systems/Progress.js';
 import { restartOnResize } from '../systems/relayout.js';
 import { CardMenu } from '../ui/CardMenu.js';
 import { COLORS, textStyle } from '../ui/theme.js';
@@ -53,11 +52,7 @@ export class CharacterSelectScene extends Phaser.Scene {
           .text(x, y + cardHeight * 0.33, label, textStyle(cardWidth * 0.16, { fontStyle: 'bold' }))
           .setOrigin(0.5);
       },
-      onConfirm: (i) => {
-        const characterKey = CHARACTERS[i].key;
-        setCharacter(characterKey);
-        this.scene.start('LevelSelectScene', { characterKey });
-      },
+      onConfirm: (i) => this.scene.start('LevelSelectScene', { characterKey: CHARACTERS[i].key }),
     });
   }
 

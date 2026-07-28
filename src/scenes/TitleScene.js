@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { getCharacter } from '../systems/Progress.js';
 import { restartOnResize } from '../systems/relayout.js';
 import { COLORS, textStyle } from '../ui/theme.js';
 
@@ -69,13 +68,7 @@ export class TitleScene extends Phaser.Scene {
 
     this.tweens.add({ targets: prompt, alpha: 0.3, duration: 700, yoyo: true, repeat: -1 });
 
-    // Returning players skip past the character picker straight to the rooms,
-    // keeping whoever they chose last time.
-    const start = () => {
-      const characterKey = getCharacter();
-      if (characterKey) this.scene.start('LevelSelectScene', { characterKey });
-      else this.scene.start('CharacterSelectScene');
-    };
+    const start = () => this.scene.start('CharacterSelectScene');
 
     restartOnResize(this);
 
